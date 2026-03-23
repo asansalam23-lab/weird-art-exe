@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEIRD.ART.EXE</title>
+  <style>
+    :root {
+      --bg: #f3ecdf;
+      --paper: #fff8ef;
+      --ink: #121212;
+      --red: #e32626;
+      --yellow: #f1d03b;
+      --blue: #2c58ff;
+      --green: #1cb069;
+      --pink: #ff68be;
+      --line: 3px solid var(--ink);
+      --shadow: 7px 7px 0 var(--ink);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Courier New", monospace;
+      cursor: crosshair;
+      overflow-x: hidden;
+    }
+
+    body.hyper { animation: flash 0.16s linear 5; }
+
+    @keyframes flash {
+      0% { transform: translate(0,0); }
+      25% { transform: translate(1px,-1px); }
+      50% { transform: translate(-2px,1px); }
+      75% { transform: translate(2px,1px); }
+      100% { transform: translate(0,0); }
+    }
+
+    @keyframes scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-100%); }
+    }
+
+    @keyframes rise {
+      0% { transform: translate(-50%, -50%) scale(.72) rotate(-8deg); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translate(-50%, calc(-50% - 28px)) scale(1.15) rotate(6deg); opacity: 0; }
+    }
+
+    @keyframes wiggle {
+      0% { transform: translate(0,0); }
+      25% { transform: translate(2px,-1px); }
+      50% { transform: translate(-2px,1px); }
+      100% { transform: translate(0,0); }
+    }
+
+    @keyframes blink { to { visibility: hidden; } }
+
+    .window {
+      background: var(--paper);
+      border: var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .chrome {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: var(--line);
+      background: linear-gradient(90deg, #d9d9d9, #f3f3f3);
+      font-size: .85rem;
+      flex-wrap: wrap;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+    .r { background: #ff6558; }
+    .y { background: #ffbf2c; }
+    .g { background: #28c940; }
+
+    #desktop {
+      min-height: 100vh;
+      padding: 16px;
+      position: relative;
+      background:
+        linear-gradient(rgba(0,0,0,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px),
+        var(--bg);
+      background-size: 24px 24px, 24px 24px, auto;
+      overflow: hidden;
+    }
+
+    .tape {
+      position: fixed;
+      width: 120px;
+      height: 32px;
+      background: rgba(220,220,220,.58);
+      border: 1px solid rgba(0,0,0,.25);
+      z-index: 30;
+      pointer-events: none;
+      box-shadow: 0 5px 14px rgba(0,0,0,.12);
+    }
+
+    .t1 { top: 10px; left: 4%; transform: rotate(-14deg); }
+    .t2 { top: 90px; right: 8%; transform: rotate(9deg); }
+    .t3 { bottom: 120px; left: 8%; transform: rotate(-8deg); }
+    .t4 { bottom: 18px; right: 14%; transform: rotate(19deg); }
+
+    #mainWindow { width: min(1200px, 100%); margin: 0 auto; }
+
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-bottom: var(--line);
+      background: white;
+    }
+
+    .nav button, .btn {
+      appearance: none;
+      border: var(--line);
+      background: white;
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      padding: 10px 12px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .nav button.active, .btn.primary { background: var(--yellow); }
+    .nav button:hover, .btn:hover { transform: translate(1px,1px); box-shadow: 3px 3px 0 var(--ink); }
+
+    #content { padding: 18px; min-height: 76vh; position: relative; }
+
+    h1, h2, h3 { text-transform: uppercase; letter-spacing: -.04em; }
+    h1 { font-size: clamp(2.2rem, 6vw, 5.2rem); margin: 0 0 12px; }
+    h2 { font-size: clamp(1.4rem, 3vw, 2.2rem); margin: 0 0 12px; }
+    h3 { margin: 0 0 8px; }
+
+    .hero { display: grid; grid-template-columns: 1.12fr .88fr; gap: 16px; }
+
+    .poster {
+      padding: 18px;
+      min-height: 440px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,104,190,.18), transparent 18%),
+        radial-gradient(circle at 80% 30%, rgba(44,88,255,.14), transparent 18%),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,.025), rgba(0,0,0,.025) 8px, transparent 8px, transparent 16px),
+        var(--paper);
+    }
+
+    .previewZone {
+      border: var(--line);
+      background: white;
+      height: 240px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .previewZone img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-10deg);
+      width: min(340px, 88%);
+      border: var(--line);
+      background: white;
+      padding: 8px;
+      box-shadow: 6px 6px 0 rgba(0,0,0,.15);
+      z-index: 1;
+    }
+
+    .fakeTape {
+      position: absolute;
+      width: 118px;
+      height: 30px;
+      left: 50%;
+      top: 50%;
+      background: rgba(220,220,220,.76);
+      border: 1px solid rgba(0,0,0,.28);
+      transform: translate(-50%, -50%) rotate(-13deg);
+      z-index: 3;
+    }
+
+    .panel { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .meter { height: 40px; border: var(--line); background: white; overflow: hidden; }
+    .meter > div { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--red)); border-right: var(--line); transition: width .25s ease; }
+    .meterWrap { position: relative; }
+    .crackLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s ease;
+      background:
+        linear-gradient(62deg, transparent 0 46%, rgba(0,0,0,.9) 46.5%, transparent 47.2%),
+        linear-gradient(118deg, transparent 0 58%, rgba(0,0,0,.9) 58.5%, transparent 59.1%),
+        linear-gradient(91deg, transparent 0 23%, rgba(0,0,0,.85) 23.5%, transparent 24.1%),
+        linear-gradient(145deg, transparent 0 72%, rgba(0,0,0,.85) 72.5%, transparent 73.2%),
+        linear-gradient(35deg, transparent 0 34%, rgba(0,0,0,.8) 34.5%, transparent 35.2%);
+      mix-blend-mode: multiply;
+    }
+    .meterWrap.cracked .crackLayer { opacity: 1; }
+    .meterStatus {
+      font-size: .82rem;
+      font-weight: 900;
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 14px; margin-top: 16px; }
+
+    .card {
+      padding: 14px;
+      background: var(--paper);
+      border: var(--line);
+      box-shadow: 6px 6px 0 rgba(0,0,0,.12);
+      position: relative;
+    }
+
+    .thumb { width: 100%; aspect-ratio: 1.08; object-fit: cover; display: block; border: var(--line); background: #ececec; }
+    .meta { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0; font-size: .84rem; font-weight: 700; }
+    .tag { display: inline-block; padding: 5px 8px; border: var(--line); background: white; margin: 4px 6px 0 0; font-size: .78rem; font-weight: 700; }
+
+    .play { display: grid; grid-template-columns: 1fr .96fr; gap: 16px; }
+    .arena {
+      min-height: 450px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(28,176,105,.18), transparent 18%),
+        radial-gradient(circle at 76% 68%, rgba(255,104,190,.18), transparent 19%),
+        white;
+    }
+
+    .sticker {
+      position: absolute;
+      width: 160px;
+      background: white;
+      border: var(--line);
+      box-shadow: 5px 5px 0 rgba(0,0,0,.17);
+      padding: 8px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .sticker img { width: 100%; display: block; border: 2px solid var(--ink); }
+    .caption { font-size: .8rem; font-weight: 700; margin-top: 6px; }
+
+    .scoreboard { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 12px; }
+    .score { border: var(--line); background: white; text-align: center; padding: 12px; font-weight: 700; }
+    .quote { padding: 16px; border-left: 10px solid var(--red); font-size: clamp(1.25rem, 2.4vw, 2rem); font-weight: 900; line-height: 1.12; }
+    .cols { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+
+    .marqWrap { border: var(--line); background: white; overflow: hidden; white-space: nowrap; margin: 14px 0; padding: 10px 0; }
+    .marq { display: inline-block; padding-left: 100%; animation: scroll 16s linear infinite; font-weight: 900; text-transform: uppercase; }
+
+    .portalGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 14px; }
+    .portal { min-height: 190px; position: relative; overflow: hidden; cursor: pointer; }
+    .portal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .portal .overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.7)); }
+    .portal .txt { position: absolute; left: 10px; right: 10px; bottom: 10px; color: white; font-weight: 900; text-transform: uppercase; }
+
+    .floating {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-weight: 900;
+      text-transform: uppercase;
+      mix-blend-mode: multiply;
+      animation: rise .9s ease forwards;
+    }
+
+    .popup {
+      position: fixed;
+      width: 260px;
+      z-index: 90;
+      background: var(--paper);
+      border: var(--line);
+      box-shadow: 6px 6px 0 var(--ink);
+      animation: wiggle .25s linear 2;
+    }
+
+    .popup .head {
+      background: linear-gradient(90deg,#ffd54f,#fff0b3);
+      border-bottom: var(--line);
+      padding: 8px 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .popup .body { padding: 10px; font-size: .9rem; }
+    .popup .body img { width: 100%; border: var(--line); margin-bottom: 8px; }
+
+    .footer { text-align: center; opacity: .8; padding: 20px 0 10px; font-size: .9rem; }
+    .blink { animation: blink 0.7s steps(2, start) infinite; }
+    .blink-fast { animation: blink 0.28s steps(2, start) infinite; }
+
+    .gif-box {
+      border: var(--line);
+      background: repeating-linear-gradient(90deg, #ff0 0 18px, #f0f 18px 36px, #0ff 36px 54px, #fff 54px 72px);
+      padding: 8px 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: inline-block;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .under-construction {
+      display: inline-block;
+      padding: 6px 10px;
+      background: #000;
+      color: #0f0;
+      border: 3px solid #111;
+      font-weight: 900;
+      letter-spacing: .06em;
+    }
+
+    input, textarea { font-size: 16px; }
+
+    @media (max-width: 920px) {
+      .hero, .play, .cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tape t1"></div>
+  <div class="tape t2"></div>
+  <div class="tape t3"></div>
+  <div class="tape t4"></div>
+
+  <div id="desktop">
+    <div id="mainWindow" class="window">
+      <div class="chrome">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <strong>WEIRD.ART.EXE</strong>
+        <span>/ self-contained pseudo-1990s net.art maze / stable local artwork posters</span>
+      </div>
+      <div class="nav" id="nav"></div>
+      <div id="content"></div>
+    </div>
+  </div>
+
+  <script>
+    function svgUri(svg) {
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const artSVG = {
+      banana: svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+        <rect width='800' height='600' fill='#f8f8f0'/><rect x='0' y='0' width='800' height='600' fill='url(#n)' opacity='.08'/>
+        <defs><pattern id='n' width='20' height='20' patternUnits='userSpaceOnUse'><path d='M0 0h20v20H0z' fill='none'/><path d='M0 10h20M10 0v20' stroke='#000' stroke-width='1'/></pattern></defs>
+        <rect x='375' y='180' width='170' height='62' rx='6' fill='rgba(190,190,190,.8)' stroke='#222' stroke-width='3' transform='rotate(-16 460 210)'/>
+        <path d='M255 360c80-180 230-200 280-168 21 14 8 40-13 53-87 56-119 120-133 164-10 33-53 55-97 35-37-17-51-50-37-84z' fill='#f0d03b' stroke='#111' stroke-width='8'/>
+        <path d='M285 338c49-108 161-168 225-162' fill='none' stroke='#b88815' stroke-width='18' opacity='.6'/>
+        <circle cx='247' cy='358' r='13' fill='#111'/><circle cx='511' cy='201' r='12' fill='#111'/>
+        <text x='40' y='60' font-family='Courier New' font-size='42' font-weight='900'>BANANA / COMEDIAN / ATTENTION</text>
+      </svg>`),
+      egg: svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+        <rect width='800' height='600' fill='#ece7df'/><rect x='50' y='40' width='700' height='520' fill='#f4f0ea' stroke='#111' stroke-width='6'/>
+        <ellipse cx='400' cy='290' rx='145' ry='185' fill='url(#g)' stroke='#111' stroke-width='8'/>
+        <defs><radialGradient id='g' cx='38%' cy='30%'><stop offset='0' stop-color='#fff'/><stop offset='.6' stop-color='#f2eadf'/><stop offset='1' stop-color='#cfbea7'/></radialGradient></defs>
+        <rect x='230' y='470' width='340' height='48' fill='#fff' stroke='#111' stroke-width='4'/>
+        <text x='255' y='502' font-family='Courier New' font-size='24' font-weight='900'>LIKES: 56,000,000+</text>
+        <text x='62' y='78' font-family='Courier New' font-size='34' font-weight='900'>THE INTERNET LOOKED AT AN EGG</text>
+      </svg>`),
+      shit: svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+        <rect width='800' height='600' fill='#efe7d1'/><rect x='170' y='150' width='460' height='280' rx='8' fill='#d7c79f' stroke='#111' stroke-width='8'/>
+        <ellipse cx='400' cy='150' rx='230' ry='46' fill='#c8b788' stroke='#111' stroke-width='8'/><ellipse cx='400' cy='430' rx='230' ry='46' fill='#c1af83' stroke='#111' stroke-width='8'/>
+        <text x='230' y='250' font-family='Courier New' font-size='42' font-weight='900'>MERDA D'ARTISTA</text>
+        <text x='255' y='308' font-family='Courier New' font-size='28' font-weight='700'>CONTENUTO NETTO GR 30</text>
+        <text x='278' y='352' font-family='Courier New' font-size='22' font-weight='700'>PRODOTTA NEL MAGGIO 1961</text>
+      </svg>`),
+      fountain: svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+        <rect width='800' height='600' fill='#f5f5f5'/><path d='M310 110c-42 0-75 34-75 76v118c0 63 50 113 111 113h108c62 0 111-50 111-113V186c0-42-34-76-75-76H310z' fill='#fff' stroke='#111' stroke-width='8'/>
+        <path d='M350 168h100M314 240c28 18 54 26 86 26s59-8 86-26' fill='none' stroke='#111' stroke-width='8'/>
+        <text x='258' y='520' font-family='Courier New' font-size='48' font-weight='900'>FOUNTAIN / READYMADE / 1917</text>
+      </svg>`),
+      balloon: svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+        <rect width='800' height='600' fill='#edf2ff'/><g fill='#2c58ff' stroke='#111' stroke-width='8'>
+          <circle cx='270' cy='300' r='80'/><circle cx='530' cy='300' r='80'/><circle cx='400' cy='215' r='110'/><circle cx='330' cy='170' r='48'/><circle cx='470' cy='170' r='48'/><circle cx='378' cy='410' r='54'/><circle cx='422' cy='410' r='54'/><circle cx='318' cy='486' r='35'/><circle cx='482' cy='486' r='35'/><circle cx='575' cy='250' r='38'/></g>
+        <text x='182' y='70' font-family='Courier New' font-size='44' font-weight='900'>BALLOON DOG / LUXURY SPECTACLE</text>
+      </svg>`),
+      nft: svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+        <rect width='800' height='600' fill='#161028'/><circle cx='190' cy='140' r='110' fill='#ff68be'/><circle cx='620' cy='170' r='90' fill='#2c58ff'/><circle cx='470' cy='390' r='130' fill='#1cb069'/><rect x='140' y='110' width='520' height='360' fill='none' stroke='#fff' stroke-width='10'/>
+        <text x='188' y='280' fill='#fff' font-family='Courier New' font-size='72' font-weight='900'>NFT</text>
+        <text x='188' y='350' fill='#fff' font-family='Courier New' font-size='40' font-weight='700'>TOKENIZED ATTENTION</text>
+      </svg>`),
+      bed: svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+        <rect width='800' height='600' fill='#efe8e4'/><rect x='120' y='210' width='560' height='200' fill='#fff' stroke='#111' stroke-width='8'/><rect x='140' y='220' width='220' height='80' fill='#f7f7f7' stroke='#111' stroke-width='6'/><path d='M430 260l40 30 50-60 52 44 30-34 32 52' fill='none' stroke='#e32626' stroke-width='8'/><circle cx='500' cy='340' r='24' fill='#ff68be' stroke='#111' stroke-width='5'/><circle cx='560' cy='360' r='18' fill='#2c58ff' stroke='#111' stroke-width='5'/><text x='210' y='120' font-family='Courier New' font-size='48' font-weight='900'>MY BED / CONFESSION AS INSTALLATION</text></svg>`)
+    };
+
+    const artworks = [
+      {
+        id: 'banana',
+        title: 'Comedian',
+        artist: 'Maurizio Cattelan',
+        year: '2019',
+        tags: ['banana', 'duct tape', 'meme', 'market'],
+        img: artSVG.banana,
+        note: 'A banana taped to a wall became famous because the simplicity of the object collided with the enormity of the reaction. The work is often discussed less as craft and more as a machine for attention, speculation, irony, and institutional validation.',
+        bio: 'Maurizio Cattelan is an Italian artist known for satire, pranks, and provocative conceptual gestures that test the limits of value, authorship, and spectacle within the art world.',
+        details: 'Comedian was presented at Art Basel Miami Beach in 2019 and quickly became one of the defining images of contemporary art discourse online. Its notoriety came from repetition, debate, and circulation as much as from the object itself.'
+      },
+      {
+        id: 'egg',
+        title: 'World Record Egg',
+        artist: '@world_record_egg',
+        year: '2019',
+        tags: ['instagram', 'viral', 'image', 'attention'],
+        img: artSVG.egg,
+        note: 'Not museum art in the traditional sense, but essential to the logic of weird digital culture. A nearly empty image became globally important because millions collectively agreed to look at it and compare it to celebrity culture.',
+        bio: 'The World Record Egg account was an internet-native phenomenon rather than a conventional artist, which is exactly why it matters here: authorship becomes blurred when virality itself behaves like an artwork.',
+        details: 'The image broke engagement records on Instagram and demonstrated that a plain visual sign can become monumental when platforms transform attention into symbolic power.'
+      },
+      {
+        id: 'shit',
+        title: "Artist's Shit",
+        artist: 'Piero Manzoni',
+        year: '1961',
+        tags: ['conceptual', 'commodity', 'scandal'],
+        img: artSVG.shit,
+        note: 'An absurd, offensive, and iconic conceptual gesture. The work asks what exactly buyers are purchasing: the material object, the myth of the artist, or the scandal attached to the name.',
+        bio: 'Piero Manzoni was an Italian conceptual artist associated with radical postwar experimentation. He often challenged the aura of the artist and the fetish of artistic authenticity.',
+        details: 'Merda d\'artista consists of cans allegedly containing the artist’s feces. Whether literal or not, the work exposes how value can adhere to branding, authorship, and taboo.'
+      },
+      {
+        id: 'fountain',
+        title: 'Fountain',
+        artist: 'Marcel Duchamp',
+        year: '1917',
+        tags: ['readymade', 'history', 'gesture'],
+        img: artSVG.fountain,
+        note: 'The urinal submitted as art remains one of the most important ruptures in modern art. It moved emphasis from manual skill toward selection, framing, and conceptual intention.',
+        bio: 'Marcel Duchamp was a French-American artist whose readymades transformed twentieth-century art by arguing that context and decision can constitute the artwork.',
+        details: 'Fountain is crucial because it sets the historical groundwork for later weird art: the object can be ordinary, but the gesture can be radical.'
+      },
+      {
+        id: 'balloon',
+        title: 'Balloon Dog',
+        artist: 'Jeff Koons',
+        year: '1994–2000',
+        tags: ['spectacle', 'commodity', 'scale'],
+        img: artSVG.balloon,
+        note: 'Koons turns a temporary, childish, inflatable form into monumental, polished luxury. The result is seductive, excessive, and deeply entangled with the art market.',
+        bio: 'Jeff Koons is an American artist known for glossy surfaces, large-scale objects, and works that collapse consumer culture, kitsch, and elite value into one spectacle.',
+        details: 'Balloon Dog looks playful and simple, but its scale, finish, and market status transform it into a symbol of art-world inflation and desire.'
+      },
+      {
+        id: 'nft',
+        title: 'Everydays / NFT Aura',
+        artist: 'Beeple era',
+        year: '2021',
+        tags: ['token', 'speculation', 'digital'],
+        img: artSVG.nft,
+        note: 'NFT culture intensified weird art by merging image circulation, scarcity theater, tech hype, and speculative finance. The point is not only what the image is, but what system certifies it.',
+        bio: 'Beeple, the artist Mike Winkelmann, became a central figure in NFT discourse as digital image production became entangled with blockchain ownership and media spectacle.',
+        details: 'This work stands in for the NFT boom as a whole, where digital files became valuable through tokenization, community narratives, and a market built around attention.'
+      },
+      {
+        id: 'bed',
+        title: 'My Bed',
+        artist: 'Tracey Emin',
+        year: '1998',
+        tags: ['confession', 'installation', 'taboo'],
+        img: artSVG.bed,
+        note: 'A deeply personal mess becomes public display. The work transforms vulnerability, disorder, and autobiography into installation, forcing viewers to confront intimacy as spectacle.',
+        bio: 'Tracey Emin is a British artist whose work often draws from confession, memory, sexuality, trauma, and autobiography, making private life part of public art discourse.',
+        details: 'My Bed became controversial because it seemed anti-formal and raw, yet that very rawness became part of its power and cultural memorability.'
+      }
+    ];
+
+    const pages = [
+      { id: 'home', label: 'Home' },
+      { id: 'museum', label: 'Museum' },
+      { id: 'play', label: 'Playground' },
+      { id: 'theory', label: 'Theory' },
+      { id: 'portals', label: 'Portals' },
+      { id: 'deepweb', label: 'Deep Weird Web' },
+      { id: 'jokebook', label: 'Joke Book' },
+      { id: 'guestbook', label: 'Guestbook' }
+    ];
+
+    const storedVisits = Number(localStorage.getItem('weird_art_visits') || '0');
+    localStorage.setItem('weird_art_visits', String(storedVisits + 1));
+
+    const state = {
+      page: 'home',
+      attention: 14,
+      clicks: 0,
+      scandal: 3,
+      value: 2,
+      chaos: 0,
+      visitors: storedVisits + 1,
+      guestbook: [
+        { name: 'Anonymous_99', text: 'I came for the banana and stayed for the collapse of meaning.' },
+        { name: 'net_surfer', text: 'This feels like a cursed museum from 1998.' },
+        { name: 'art_market_ghost', text: 'Scandal is liquidity.' }
+      ]
+    };
+
+    const nav = document.getElementById('nav');
+    const content = document.getElementById('content');
+    const desktop = document.getElementById('desktop');
+
+    const jokes = [
+      'An artist tapes a banana to a wall. A collector buys the certificate. The banana is replaced. The meaning remains. The potassium is optional.',
+      'I tried to sell my laundry as installation art. They said it lacked context. I said it lacked detergent.',
+      'Duchamp placed a urinal in a gallery. A century later we\'re still peeing conceptually.',
+      'NFTs proved that even a JPEG can have trust issues.',
+      'If no one understands the artwork, is it deep or just shy?',
+      'The more confusing the piece, the longer the wall text.',
+      'This joke is a performance. Your confusion is part of the work.',
+      'Breaking news: meaning found. Immediately resold.',
+      'I increased the price. Critics called it a bold move.',
+      'The artwork is invisible. The invoice is not.'
+    ];
+
+    const phrases = [
+      'WEIRD IS NOT EMPTY. IT IS HIGHLY COMPRESSIBLE MEANING.',
+      'THE STRANGER THE OBJECT, THE FASTER THE SCREENSHOT.',
+      'SCANDAL IS SOMETIMES JUST AN INTERFACE.',
+      'THE OBJECT MAY BE SMALL. THE CIRCULATION IS NOT.',
+      'YOU ARE CURRENTLY FEEDING THE ATTENTION MACHINE.',
+      'NOTHING IS SILLY ONCE ENOUGH PEOPLE LOOK AT IT.'
+    ];
+
+    function tagsHTML(tags) {
+      return tags.map(t => `<span class="tag">${t}</span>`).join('');
+    }
+
+    function meter() {
+      const isCracked = state.attention >= 100;
+      return `
+        <div class="meterWrap ${isCracked ? 'cracked' : ''}">
+          <div class="meter"><div style="width:${Math.min(100, state.attention)}%"></div></div>
+          <div class="crackLayer"></div>
+        </div>
+        <div class="meterStatus">${isCracked ? 'attention overload / symbolic rupture' : 'stable attention levels'}</div>`;
+    }
+
+    function counterHTML() {
+      return `
+        <div class="card" style="background:#000;color:#0f0;text-align:center;">
+          <div class="under-construction blink-fast">UNDER CONSTRUCTION</div>
+          <div style="height:8px"></div>
+          <div style="font-weight:900;font-size:1.1rem;" class="blink">VISITOR COUNTER</div>
+          <div style="font-size:2rem;font-weight:900;letter-spacing:.12em;">${String(state.visitors).padStart(6, '0')}</div>
+          <div style="font-size:.8rem;">you are being counted</div>
+        </div>`;
+    }
+
+    function guestbookMini() {
+      const recent = state.guestbook
+        .slice(0, 2)
+        .map(entry => `<div style="border-top:2px dashed #111;padding-top:6px;margin-top:6px;"><strong>${entry.name}</strong><br>${entry.text}</div>`)
+        .join('');
+      return `<div class="card"><h3>Guestbook preview</h3><p>The old web always wanted your trace. Leave one.</p>${recent}<p style="margin-top:10px;"><button class="btn" onclick="goPage('guestbook')">Open guestbook</button></p></div>`;
+    }
+
+    function artFactBox(a) {
+      return `<div class="card"><h3>${a.title} / quick file</h3><p><strong>Artist:</strong> ${a.artist}</p><p><strong>Date:</strong> ${a.year}</p><p><strong>Core gesture:</strong> ${a.note}</p><p><strong>Artist context:</strong> ${a.bio}</p></div>`;
+    }
+
+    function renderNav() {
+      nav.innerHTML = pages.map(p => `<button class="${state.page === p.id ? 'active' : ''}" onclick="goPage('${p.id}')">${p.label}</button>`).join('');
+    }
+
+    function homePage() {
+      const banana = artworks[0];
+      return `
+        <div class="hero">
+          <div class="poster window">
+            <div class="gif-box blink-fast">best viewed with maximum confusion</div>
+            <h1>WEIRD.ART.EXE</h1>
+            <h2 style="background:#fff;border:3px solid #111;padding:10px;display:inline-block;">Weird art is not meaningless. It is engineered for attention.</h2>
+            <div class="card" style="background:#000;color:#0f0;border:4px dashed #111;">
+              <strong>WARNING:</strong><br>
+              This website may increase your symbolic value, distort your perception of art, and expose you to conceptual inflation.
+            </div>
+            <p>This self-contained net.art-like webpage explores why absurd artworks become viral, expensive, and unforgettable.</p>
+            <div class="previewZone">
+              <div class="fakeTape"></div>
+              <img src="${banana.img}" alt="banana" />
+            </div>
+            <p style="margin-top:10px;">
+              <button class="btn primary blink-fast" onclick="doNotClickBanana(event)">DO NOT CLICK THE BANANA</button>
+            </p>
+            <div class="marqWrap"><div class="marq">banana / egg / can / urinal / bed / balloon dog / nft / meme / scandal / screenshot / market / aura / repeat /</div></div>
+            <button class="btn" onclick="spawnPopupRandom()">Open a weird popup</button>
+            <button class="btn" onclick="increasePrice(event)">INCREASE PRICE</button>
+          </div>
+          <div class="window panel">
+            <h2>Attention meter</h2>
+            ${meter()}
+            <p style="margin:8px 0 0;"><button class="btn primary" onclick="burstAttention(event)">Increase attention</button></p>
+            <p><strong>Clicks:</strong> ${state.clicks}</p>
+            <p><strong>Scandal index:</strong> ${state.scandal}</p>
+            <p><strong>Market aura:</strong> ${state.value}</p>
+            ${counterHTML()}
+            ${guestbookMini()}
+            ${artFactBox(artworks[0])}
+          </div>
+        </div>`;
+    }
+
+    function museumPage() {
+      return `
+        <h2>Weird art museum <span class="blink-fast" style="background:#ff0;border:3px solid #111;padding:0 6px;">expanded files</span></h2>
+        <p>A browser museum of things that became larger than themselves.</p>
+        <div class="cards">
+          ${artworks.map(a => `
+            <div class="card">
+              <img class="thumb" src="${a.img}" alt="${a.title}" />
+              <div class="meta"><span>${a.artist}</span><span>${a.year}</span></div>
+              <h3>${a.title}</h3>
+              <p><strong>Work description:</strong> ${a.note}</p>
+              <p><strong>Artist background:</strong> ${a.bio}</p>
+              <p><strong>Historical/cultural significance:</strong> ${a.details}</p>
+              <div>${tagsHTML(a.tags)}</div>
+              <p><button class="btn" onclick="focusWork('${a.id}', event)">Inspect / amplify</button> <button class="btn" onclick="spawnPopup('${a.id}', event)">Popup</button></p>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function playPage() {
+      return `
+        <div class="play">
+          <div class="window card">
+            <h2>Playground / assemble your own scandal</h2>
+            <p>Drag the works. Stack them. Make a ridiculous exhibition poster. The interface is part of the work.</p>
+            <div class="arena" id="arena"></div>
+          </div>
+          <div class="window card">
+            <h2>Weirdness engine <span class="blink" style="background:#ff0;border:3px solid #111;padding:0 6px;">live</span></h2>
+            <div class="quote" id="quote">${phrases[state.clicks % phrases.length]}</div>
+            <div class="scoreboard">
+              <div class="score">ATTENTION<br><strong>${state.attention}</strong></div>
+              <div class="score">SCANDAL<br><strong>${state.scandal}</strong></div>
+              <div class="score">VALUE<br><strong>${state.value}</strong></div>
+            </div>
+            <p style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn primary" onclick="triggerScandal(event)">Trigger scandal</button>
+              <button class="btn" onclick="mintAura(event)">Mint aura</button>
+              <button class="btn" onclick="rainPopups(event)">Popup storm</button>
+              <button class="btn" onclick="playSound('error')">Error sound</button>
+            </p>
+            <p>Every action increases the symbolic temperature of the page.</p>
+          </div>
+        </div>`;
+    }
+
+    function theoryPage() {
+      return `
+        <h2>Theory notes</h2>
+        <div class="cols">
+          <div class="card"><h3>What is weird here?</h3><p>Something too simple, too ironic, too empty, too expensive, too unserious, or too detached from traditional craft. Weird art interrupts expectation before it asks to be interpreted.</p></div>
+          <div class="card"><h3>Why does it work?</h3><p>Because it produces reaction. Confusion, mockery, fascination, headlines, screenshots, and debate all become forms of distribution.</p></div>
+          <div class="card"><h3>History</h3><p>Weird art did not begin online. Duchamp, Manzoni, and later conceptual art already showed that a gesture, provocation, or idea could be the artwork.</p></div>
+          <div class="card"><h3>Internet shift</h3><p>The internet amplified weirdness. It rewards what is instantly legible as surprise. The object may be simple, but circulation becomes enormous.</p></div>
+        </div>
+        <div class="marqWrap"><div class="marq">weird is a delivery system for visibility / a screenshot can become an institution / reaction is a form of distribution /</div></div>`;
+    }
+
+    function portalsPage() {
+      return `
+        <h2>Portals / choose your weirdness</h2>
+        <div class="portalGrid">
+          ${artworks.map(a => `
+            <div class="portal window" onclick="focusWork('${a.id}', event)">
+              <img src="${a.img}" alt="${a.title}" />
+              <div class="overlay"></div>
+              <div class="txt">${a.title}<br><small>${a.artist}</small></div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function jokebookPage() {
+      const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+      return `
+        <h2>Joke Book <span class="blink-fast" style="background:#ff0;border:3px solid #111;padding:0 6px;">absurd archive</span></h2>
+        <p>A collection of jokes that behave like artworks. Or artworks that behave like jokes.</p>
+        <div class="card" style="background:#fffbe6;">
+          <h3>Random joke generator</h3>
+          <p id="jokeText" style="font-weight:900;">${randomJoke}</p>
+          <button class="btn primary" onclick="newJoke()">Generate new joke</button>
+        </div>
+        <div class="cards">
+          ${jokes.map(j => `<div class="card"><p>${j}</p></div>`).join('')}
+        </div>
+        <div class="marqWrap"><div class="marq">humor as critique / absurdity as method / irony as medium / laughter as interpretation /</div></div>`;
+    }
+
+    function deepwebPage() {
+      return `
+        <h2>Deep weird web</h2>
+        <p>This is the extra page. A fake buried layer of the website where the page admits what it is doing.</p>
+        <div class="cards">
+          <div class="card"><h3>Confession_01</h3><p>This webpage is performing its own thesis: that attention can be manufactured through interruption, interaction, and visual noise.</p></div>
+          <div class="card"><h3>Confession_02</h3><p>The unreliable hotlinked images were replaced with self-contained posterized recreations so the page actually works as a complete browser object.</p></div>
+          <div class="card"><h3>Confession_03</h3><p>The user is not just viewing weird art. The user is producing weird art by clicking, dragging, opening windows, and escalating the interface.</p></div>
+          <div class="card"><h3>Last question</h3><p>Maybe the weirdest artwork here is the browser itself.</p><p><button class="btn primary" onclick="rainPopups(event)">Wake the browser</button></p></div>
+        </div>`;
+    }
+
+    function guestbookPage() {
+      return `
+        <h2>Guestbook <span class="blink" style="background:#0ff;border:3px solid #111;padding:0 6px;">sign here</span></h2>
+        ${counterHTML()}
+        <div class="marqWrap"><div class="marq">leave a trace / old web memory / sign the guestbook / prove you were here / write into the interface /</div></div>
+        <div class="card" style="margin-top:14px;">
+          <h3>Leave a trace</h3>
+          <p>Name</p>
+          <input id="guestName" style="width:100%;padding:10px;border:3px solid #111;font-family:inherit;" value="anonymous_user" />
+          <p>Message</p>
+          <textarea id="guestText" style="width:100%;min-height:110px;padding:10px;border:3px solid #111;font-family:inherit;">This page made weird art feel like a haunted operating system.</textarea>
+          <p><button class="btn primary" onclick="addGuestbookEntry()">Submit to guestbook</button></p>
+        </div>
+        <div class="cards" style="margin-top:14px;">
+          ${state.guestbook.map(entry => `<div class="card"><h3>${entry.name}</h3><p>${entry.text}</p></div>`).join('')}
+        </div>`;
+    }
+
+    function focusOverlay(a) {
+      return `
+        <div class="window" style="margin-top:18px; padding:16px; background:white;">
+          <h2>${a.title}</h2>
+          <div class="hero">
+            <div class="card"><img class="thumb" src="${a.img}" alt="${a.title}" /></div>
+            <div class="card">
+              <p><strong>Artist:</strong> ${a.artist}</p>
+              <p><strong>Year:</strong> ${a.year}</p>
+              <p><strong>Work description:</strong> ${a.note}</p>
+              <p><strong>Artist context:</strong> ${a.bio}</p>
+              <p><strong>Why it matters:</strong> ${a.details}</p>
+              <p>${tagsHTML(a.tags)}</p>
+              <p><button class="btn primary" onclick="boostValue(event)">Boost symbolic value</button> <button class="btn" onclick="spawnPopup('${a.id}', event)">Open popup</button></p>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderPage() {
+      renderNav();
+      let html = '';
+      if (state.page === 'home') html = homePage();
+      if (state.page === 'museum') html = museumPage();
+      if (state.page === 'play') html = playPage();
+      if (state.page === 'theory') html = theoryPage();
+      if (state.page === 'portals') html = portalsPage();
+      if (state.page === 'deepweb') html = deepwebPage();
+      if (state.page === 'jokebook') html = jokebookPage();
+      if (state.page === 'guestbook') html = guestbookPage();
+      html += `<div class="footer">WEIRD.ART.EXE — self-contained browser piece about spectacle, virality, and reaction as value.</div>`;
+      content.innerHTML = html;
+      if (state.page === 'play') mountArena();
+    }
+
+    function mountArena() {
+      const arena = document.getElementById('arena');
+      if (!arena) return;
+      arena.innerHTML = artworks.map((a, i) => `
+        <div class="sticker" style="left:${18 + (i % 3) * 120}px; top:${18 + Math.floor(i / 3) * 120}px; transform: rotate(${(i * 8) - 12}deg);" data-id="${a.id}">
+          <img src="${a.img}" alt="${a.title}" />
+          <div class="caption">${a.title}</div>
+        </div>`).join('');
+      makeDraggable();
+    }
+
+    function makeDraggable() {
+      document.querySelectorAll('.sticker').forEach(el => {
+        let active = false;
+        let ox = 0;
+        let oy = 0;
+
+        el.addEventListener('mousedown', e => {
+          active = true;
+          ox = e.clientX - el.offsetLeft;
+          oy = e.clientY - el.offsetTop;
+          el.style.zIndex = '99';
+          pulse();
+          playSound('click');
+        });
+
+        window.addEventListener('mousemove', e => {
+          if (!active) return;
+          el.style.left = (e.clientX - ox) + 'px';
+          el.style.top = (e.clientY - oy) + 'px';
+        });
+
+        window.addEventListener('mouseup', () => {
+          active = false;
+        });
+
+        el.addEventListener('dblclick', e => {
+          e.stopPropagation();
+          spawnPopup(el.dataset.id);
+        });
+      });
+    }
+
+    function popupMarkup(a) {
+      return `<div class="popup" style="left:${40 + Math.random() * Math.max(100, window.innerWidth - 320)}px; top:${50 + Math.random() * Math.max(100, window.innerHeight - 260)}px;">
+        <div class="head blink">${a.title} !!!</div>
+        <div class="body">
+          <img src="${a.img}" alt="${a.title}" />
+          <p><strong>${a.artist}</strong> / ${a.year}</p>
+          <p>${a.note}</p>
+          <p style="font-size:.82rem;"><strong>Artist context:</strong> ${a.bio}</p>
+          <p style="font-size:.8rem;">auto-closing in 5 seconds</p>
+        </div>
+      </div>`;
+    }
+
+    function spawnPopup(id, e) {
+      if (e) e.stopPropagation();
+      const a = artworks.find(x => x.id === id) || artworks[Math.floor(Math.random() * artworks.length)];
+      const wrap = document.createElement('div');
+      wrap.innerHTML = popupMarkup(a);
+      const popup = wrap.firstElementChild;
+      if (!popup) return;
+      desktop.appendChild(popup);
+      state.attention += 6;
+      state.chaos += 1;
+      pulse();
+      playSound('popup');
+
+      setTimeout(() => {
+        if (popup.parentNode) {
+          popup.style.transition = 'opacity .35s ease, transform .35s ease';
+          popup.style.opacity = '0';
+          popup.style.transform = 'scale(.92)';
+          setTimeout(() => {
+            if (popup.parentNode) popup.remove();
+          }, 360);
+        }
+      }, 5000);
+    }
+
+    function spawnPopupRandom() {
+      spawnPopup(artworks[Math.floor(Math.random() * artworks.length)].id);
+    }
+
+    function rainPopups(e) {
+      if (e) e.stopPropagation();
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => spawnPopupRandom(), i * 120);
+      }
+      state.scandal += 3;
+      state.attention += 14;
+      pulse();
+      playSound('storm');
+    }
+
+    function focusWork(id, e) {
+      if (e) e.stopPropagation();
+      state.attention += 10;
+      state.value += 2;
+      const a = artworks.find(x => x.id === id);
+      if (!a) return;
+      renderPage();
+      content.innerHTML += focusOverlay(a);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      playSound('click');
+    }
+
+    function goPage(id) {
+      state.page = id;
+      state.clicks += 1;
+      state.attention += 4;
+      state.visitors += 1;
+      renderPage();
+      playSound('click');
+    }
+
+    function burstAttention(e) {
+      if (e) e.stopPropagation();
+      state.attention = Math.min(100, state.attention + 18);
+      state.scandal += 2;
+      state.clicks += 1;
+      pulse();
+      if (state.attention >= 100) {
+        playSound('crack');
+        spawnPopup('banana');
+      } else {
+        playSound('error');
+      }
+      renderPage();
+    }
+
+    function triggerScandal(e) {
+      if (e) e.stopPropagation();
+      state.scandal += 5;
+      state.attention += 12;
+      state.clicks += 1;
+      rainPopups();
+      renderPage();
+    }
+
+    function mintAura(e) {
+      if (e) e.stopPropagation();
+      state.value += 6;
+      state.attention += 5;
+      state.clicks += 1;
+      spawnPopup('nft');
+      renderPage();
+      playSound('mint');
+    }
+
+    function boostValue(e) {
+      if (e) e.stopPropagation();
+      state.value += 4;
+      state.attention += 6;
+      pulse();
+      renderPage();
+      playSound('mint');
+    }
+
+    function addGuestbookEntry() {
+      const name = (document.getElementById('guestName')?.value || 'anonymous_user').trim();
+      const text = (document.getElementById('guestText')?.value || '').trim();
+      if (!text) return;
+      state.guestbook.unshift({ name: name || 'anonymous_user', text });
+      state.visitors += 7;
+      renderPage();
+      playSound('success');
+      if (Math.random() > 0.5) spawnPopupRandom();
+    }
+
+    function pulse() {
+      document.body.classList.add('hyper');
+      setTimeout(() => document.body.classList.remove('hyper'), 420);
+    }
+
+    let audioCtx;
+    function beep(freq = 440, duration = 0.08, type = 'square', volume = 0.03) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.value = volume;
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        o.stop(audioCtx.currentTime + duration);
+      } catch (err) {
+        // safe no-op
+      }
+    }
+
+    function doNotClickBanana(e) {
+      if (e) e.stopPropagation();
+      state.attention += 30;
+      state.scandal += 10;
+      state.value += 5;
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => spawnPopup('banana'), i * 120);
+      }
+      playSound('storm');
+      pulse();
+      renderPage();
+    }
+
+    function increasePrice(e) {
+      if (e) e.stopPropagation();
+      state.value += 11;
+      state.attention += 7;
+      state.scandal += 2;
+      playSound('mint');
+      pulse();
+      spawnPopup('banana');
+      setTimeout(() => spawnPopup('nft'), 120);
+      setTimeout(() => spawnPopup('balloon'), 240);
+      renderPage();
+    }
+
+    function playSound(kind = 'click') {
+      if (kind === 'click') { beep(660, 0.04, 'square', 0.02); }
+      if (kind === 'popup') { beep(520, 0.06, 'triangle', 0.025); setTimeout(() => beep(780, 0.05, 'triangle', 0.02), 60); }
+      if (kind === 'error') { beep(220, 0.08, 'sawtooth', 0.03); setTimeout(() => beep(180, 0.1, 'sawtooth', 0.025), 80); }
+      if (kind === 'storm') { beep(300, 0.06, 'square', 0.02); setTimeout(() => beep(420, 0.06, 'square', 0.02), 70); setTimeout(() => beep(600, 0.06, 'square', 0.02), 140); }
+      if (kind === 'mint') { beep(880, 0.05, 'triangle', 0.02); setTimeout(() => beep(1100, 0.07, 'triangle', 0.02), 65); }
+      if (kind === 'success') { beep(660, 0.05, 'sine', 0.02); setTimeout(() => beep(880, 0.07, 'sine', 0.02), 70); }
+      if (kind === 'crack') {
+        beep(150, 0.09, 'sawtooth', 0.03);
+        setTimeout(() => beep(95, 0.12, 'square', 0.028), 70);
+        setTimeout(() => beep(210, 0.06, 'triangle', 0.02), 170);
+      }
+    }
+
+    document.addEventListener('click', e => {
+      const words = ['ART', 'SCANDAL', 'PRICE', 'LOOK', 'AURA', 'BANANA', 'EGG', 'NFT', 'HYPE', 'VALUE'];
+      const div = document.createElement('div');
+      div.className = 'floating';
+      div.textContent = words[Math.floor(Math.random() * words.length)];
+      div.style.left = e.clientX + 'px';
+      div.style.top = e.clientY + 'px';
+      div.style.fontSize = (14 + Math.random() * 22) + 'px';
+      div.style.color = ['#e32626', '#2c58ff', '#1cb069', '#111', '#ff68be'][Math.floor(Math.random() * 5)];
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 900);
+      state.clicks += 1;
+      state.attention = Math.min(100, state.attention + 1);
+      if (Math.random() > 0.94) spawnPopupRandom();
+    });
+
+    function runSanityChecks() {
+      console.assert(Array.isArray(artworks) && artworks.length >= 7, 'Expected at least 7 artworks');
+      console.assert(Array.isArray(pages) && pages.some(p => p.id === 'guestbook') && pages.some(p => p.id === 'jokebook'), 'Expected guestbook and jokebook pages');
+      console.assert(typeof counterHTML() === 'string' && counterHTML().includes('VISITOR COUNTER'), 'counterHTML should render counter');
+      console.assert(typeof popupMarkup(artworks[0]) === 'string' && popupMarkup(artworks[0]).includes('auto-closing in 5 seconds'), 'popup markup should include auto-close note');
+      console.assert(typeof homePage() === 'string' && homePage().includes('INCREASE PRICE'), 'home page should include price button');
+      console.assert(typeof doNotClickBanana === 'function' && typeof increasePrice === 'function' && typeof burstAttention === 'function', 'home interactions should exist');
+      console.assert(typeof meter() === 'string' && meter().includes('meterWrap'), 'meter should render crack wrapper');
+      console.assert(new Set(pages.map(p => p.id)).size === pages.length, 'Page ids should be unique');
+      console.assert(typeof jokebookPage() === 'string' && jokebookPage().includes('Random joke generator'), 'Joke book should render');
+    }
+
+    renderPage();
+    runSanityChecks();
+
+    window.goPage = goPage;
+    window.focusWork = focusWork;
+    window.triggerScandal = triggerScandal;
+    window.mintAura = mintAura;
+    window.boostValue = boostValue;
+    window.spawnPopup = spawnPopup;
+    window.spawnPopupRandom = spawnPopupRandom;
+    window.rainPopups = rainPopups;
+    window.addGuestbookEntry = addGuestbookEntry;
+    window.playSound = playSound;
+    window.increasePrice = increasePrice;
+    window.newJoke = function() {
+      const el = document.getElementById('jokeText');
+      if (!el) return;
+      el.textContent = jokes[Math.floor(Math.random() * jokes.length)];
+      playSound('click');
+      state.attention += 2;
+    };
+    window.doNotClickBanana = doNotClickBanana;
+    window.burstAttention = burstAttention;
+  </script>
+</body>
+</html>
